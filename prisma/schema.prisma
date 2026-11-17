@@ -6,3 +6,26 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model Client {
+  id    Int    @id @default(autoincrement())
+  name  String
+  code  String @unique
+  deals Deal[]
+}
+
+model Deal {
+  id          Int      @id @default(autoincrement())
+  date        DateTime @db.Date
+  number      String   @unique
+  amount      Decimal  @db.Decimal(12, 2)
+  clientId    Int      @map("client_id")
+  description String?
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id           Int    @id @default(autoincrement())
+  email        String @unique
+  passwordHash String
+}
