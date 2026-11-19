@@ -1,6 +1,7 @@
 import "server-only";
 
-import type { NextAuthOptions } from "next-auth";
+import { getServerSession, type NextAuthOptions } from "next-auth";
+import { redirect } from "next/navigation";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
@@ -71,3 +72,13 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
 };
+
+export async function requireUser() {
+  const session = await getServerSession(authOptions);
+
+  if (!session?.user?.email) {
+    redirect("/login");
+  }
+
+  return session.user;
+}
