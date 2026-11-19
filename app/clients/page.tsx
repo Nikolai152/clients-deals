@@ -61,7 +61,14 @@ export default async function ClientsPage() {
               {clients.map((client) => (
                 <tr key={client.id} className="border-t border-slate-200">
                   <td className="px-4 py-3">{client.id}</td>
-                  <td className="px-4 py-3">{client.name}</td>
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/clients/${client.id}`}
+                      className="font-medium underline underline-offset-4 hover:text-slate-600"
+                    >
+                      {client.name}
+                    </Link>
+                  </td>
                   <td className="px-4 py-3">{client.code}</td>
                 </tr>
               ))}
