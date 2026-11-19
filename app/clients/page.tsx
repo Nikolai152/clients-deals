@@ -54,6 +54,9 @@ export default async function ClientsPage() {
                 <th scope="col" className="px-4 py-3 font-medium">
                   Код
                 </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Действия
+                </th>
               </tr>
             </thead>
 
@@ -70,6 +73,14 @@ export default async function ClientsPage() {
                     </Link>
                   </td>
                   <td className="px-4 py-3">{client.code}</td>
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/clients/${client.id}/edit`}
+                      className="inline-block rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
+                    >
+                      Редактировать
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -8,9 +8,24 @@ const initialState: ClientFormState = {
   error: null,
 };
 
-export default function ClientForm() {
+type ClientFormProps = {
+  client?: {
+    id: number;
+    name: string;
+    code: string;
+  };
+  action?: (
+    state: ClientFormState,
+    formData: FormData,
+  ) => Promise<ClientFormState>;
+};
+
+export default function ClientForm({
+  client,
+  action = createClient,
+}: ClientFormProps) {
   const [state, formAction, isPending] = useActionState(
-    createClient,
+    action,
     initialState,
   );
 
@@ -27,6 +42,7 @@ export default function ClientForm() {
           id="name"
           name="name"
           type="text"
+          defaultValue={client?.name ?? ""}
           required
           readOnly={isPending}
           className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600"
@@ -44,6 +60,7 @@ export default function ClientForm() {
           id="code"
           name="code"
           type="text"
+          defaultValue={client?.code ?? ""}
           required
           readOnly={isPending}
           className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600"
@@ -62,7 +79,7 @@ export default function ClientForm() {
           disabled={isPending}
           className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-wait disabled:opacity-60"
         >
-          {isPending ? "Сохраняем…" : "Создать клиента"}
+          {isPending ? "Сохраняем…" : client ? "Сохранить изменения" : "Создать клиента"}
         </button>
 
         <Link
