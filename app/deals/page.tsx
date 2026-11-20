@@ -70,6 +70,9 @@ export default async function DealsPage() {
                 <th scope="col" className="px-4 py-3 font-medium">
                   Описание
                 </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Действия
+                </th>
               </tr>
             </thead>
 
@@ -91,6 +94,14 @@ export default async function DealsPage() {
                   </td>
                   <td className="px-4 py-3">{deal.client.name}</td>
                   <td className="px-4 py-3">{deal.description ?? "—"}</td>
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/deals/${deal.id}/edit`}
+                      className="inline-block rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
+                    >
+                      Редактировать
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>

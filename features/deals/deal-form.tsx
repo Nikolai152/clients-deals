@@ -10,14 +10,22 @@ type DealFormProps = {
     name: string;
     code: string;
   }[];
+  deal?: {
+    date: string;
+    number: string;
+    amount: string;
+    clientId: number;
+    description: string | null;
+  };
+  action?: (state: DealFormState, formData: FormData) => Promise<DealFormState>;
 };
 
 const initialState: DealFormState = {
   error: null,
 };
 
-export default function DealForm({ clients }: DealFormProps) {
-  const [state, formAction, isPending] = useActionState(createDeal, initialState);
+export default function DealForm({ clients, deal, action = createDeal }: DealFormProps) {
+  const [state, formAction, isPending] = useActionState(action, initialState);
 
   return (
     <form action={formAction} className="mt-6 max-w-md space-y-5">
@@ -29,6 +37,7 @@ export default function DealForm({ clients }: DealFormProps) {
           id="date"
           name="date"
           type="date"
+          defaultValue={deal?.date ?? ""}
           min="0001-01-01"
           max="9999-12-31"
           required
@@ -45,6 +54,7 @@ export default function DealForm({ clients }: DealFormProps) {
           id="number"
           name="number"
           type="text"
+          defaultValue={deal?.number ?? ""}
           required
           readOnly={isPending}
           className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600"
@@ -59,6 +69,7 @@ export default function DealForm({ clients }: DealFormProps) {
           id="amount"
           name="amount"
           type="number"
+          defaultValue={deal?.amount ?? ""}
           min="0.01"
           max="9999999999.99"
           step="0.01"
@@ -75,7 +86,7 @@ export default function DealForm({ clients }: DealFormProps) {
         <select
           id="clientId"
           name="clientId"
-          defaultValue=""
+          defaultValue={deal?.clientId ?? ""}
           required
           disabled={isPending}
           className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600 disabled:bg-slate-100"
@@ -98,6 +109,7 @@ export default function DealForm({ clients }: DealFormProps) {
         <textarea
           id="description"
           name="description"
+          defaultValue={deal?.description ?? ""}
           rows={4}
           readOnly={isPending}
           className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600"
@@ -116,7 +128,7 @@ export default function DealForm({ clients }: DealFormProps) {
           disabled={isPending}
           className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-wait disabled:opacity-60"
         >
-          {isPending ? "Сохраняем…" : "Создать сделку"}
+          {isPending ? "Сохраняем…" : deal ? "Сохранить изменения" : "Создать сделку"}
         </button>
 
         <Link
