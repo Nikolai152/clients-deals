@@ -7,24 +7,89 @@ const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "UTC",
 });
 
-export default async function DealsPage() {
+export default async function DealsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    date?: string | string[];
+    number?: string | string[];
+    clientId?: string | string[];
+  }>;
+}) {
   await requireUser();
 
-  const deals = await prisma.deal.findMany({
+  const params = await searchParams;
+
+  const date = typeof params.date === "string" ? params.date.trim() : "";
+  const number = typeof params.number === "string" ? params.number.trim() : "";
+  const clientIdText = typeof params.clientId === "string" ? params.clientId.trim() : "";
+
+  const hasFilters = Boolean(date || number || clientIdText);
+
+  let filterError: string | null = null;
+  let dateFilter: Date | undefined;
+
+  if (date) {
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date) || date.startsWith("0000")) {
+      filterError = "Укажите корректную дату фильтра.";
+    } else {
+      const parsedDate = new Date(`${date}T00:00:00.000Z`);
+
+      if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
+        filterError = "Укажите существующую дату.";
+      } else {
+        dateFilter = parsedDate;
+      }
+    }
+  }
+
+  const clientId = clientIdText ? Number(clientIdText) : undefined;
+
+  if (
+    clientIdText &&
+    (!/^[1-9]\d*$/.test(clientIdText) ||
+      !Number.isInteger(clientId) ||
+      Number(clientId) > 2147483647)
+  ) {
+    filterError = filterError ?? "Выберите корректного клиента.";
+  }
+
+  const clients = await prisma.client.findMany({
     select: {
       id: true,
-      date: true,
-      number: true,
-      amount: true,
-      description: true,
-      client: {
-        select: {
-          name: true,
-        },
-      },
+      name: true,
+      code: true,
     },
-    orderBy: [{ date: "desc" }, { id: "desc" }],
+    orderBy: {
+      name: "asc",
+    },
   });
+
+  const deals = filterError
+    ? []
+    : await prisma.deal.findMany({
+        where: {
+          date: dateFilter,
+          number: {
+            contains: number,
+            mode: "insensitive",
+          },
+          clientId,
+        },
+        select: {
+          id: true,
+          date: true,
+          number: true,
+          amount: true,
+          description: true,
+          client: {
+            select: {
+              name: true,
+            },
+          },
+        },
+        orderBy: [{ date: "desc" }, { id: "desc" }],
+      });
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-12">
@@ -44,8 +109,83 @@ export default async function DealsPage() {
         Добавить сделку
       </Link>
 
-      {deals.length === 0 ? (
-        <p className="mt-6 text-slate-600">Сделок пока нет.</p>
+      <form
+        key={JSON.stringify([date, number, clientIdText])}
+        action="/deals"
+        method="get"
+        className="mt-6 flex flex-wrap items-end gap-4"
+      >
+        <div>
+          <label htmlFor="filter-date" className="mb-2 block text-sm font-medium">
+            Дата
+          </label>
+          <input
+            id="filter-date"
+            name="date"
+            type="date"
+            min="0001-01-01"
+            max="9999-12-31"
+            defaultValue={date}
+            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="filter-number" className="mb-2 block text-sm font-medium">
+            Номер
+          </label>
+          <input
+            id="filter-number"
+            name="number"
+            type="search"
+            defaultValue={number}
+            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="filter-client" className="mb-2 block text-sm font-medium">
+            Клиент
+          </label>
+          <select
+            id="filter-client"
+            name="clientId"
+            defaultValue={clientIdText}
+            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600"
+          >
+            <option value="">Все клиенты</option>
+
+            {clients.map((client) => (
+              <option key={client.id} value={client.id}>
+                {client.name} — {client.code}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          Найти
+        </button>
+
+        <Link
+          href="/deals"
+          className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
+        >
+          Сбросить
+        </Link>
+      </form>
+
+      {filterError ? (
+        <p role="alert" className="mt-6 text-sm text-red-700">
+          {filterError}
+        </p>
+      ) : deals.length === 0 ? (
+        <p className="mt-6 text-slate-600">
+          {hasFilters ? "Сделки не найдены." : "Сделок пока нет."}
+        </p>
       ) : (
         <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
