@@ -1,0 +1,97 @@
+import Link from "next/link";
+import { requireUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+
+const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
+  timeZone: "UTC",
+});
+
+export default async function DealsPage() {
+  await requireUser();
+
+  const deals = await prisma.deal.findMany({
+    select: {
+      id: true,
+      date: true,
+      number: true,
+      amount: true,
+      description: true,
+      client: {
+        select: {
+          name: true,
+        },
+      },
+    },
+    orderBy: [
+      { date: "desc" },
+      { id: "desc" },
+    ],
+  });
+
+  return (
+    <main className="mx-auto w-full max-w-5xl px-6 py-12">
+      <Link
+        href="/"
+        className="text-sm text-slate-600 underline underline-offset-4 hover:text-slate-900"
+      >
+        На главную
+      </Link>
+
+      <h1 className="mt-6 text-3xl font-semibold tracking-tight">
+        Сделки
+      </h1>
+
+      {deals.length === 0 ? (
+        <p className="mt-6 text-slate-600">Сделок пока нет.</p>
+      ) : (
+        <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">Реестр сделок</caption>
+
+            <thead className="bg-slate-100">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  ID
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Дата
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Номер
+                </th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">
+                  Сумма
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Клиент
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Описание
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {deals.map((deal) => (
+                <tr key={deal.id} className="border-t border-slate-200">
+                  <td className="px-4 py-3">{deal.id}</td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    {dateFormatter.format(deal.date)}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    {deal.number}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
+                    {deal.amount.toFixed(2)}
+                  </td>
+                  <td className="px-4 py-3">{deal.client.name}</td>
+                  <td className="px-4 py-3">{deal.description ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </main>
+  );
+}

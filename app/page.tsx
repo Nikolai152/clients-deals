@@ -20,6 +20,12 @@ export default async function Home() {
       >
         Клиенты
       </Link>
+      <Link
+        href="/deals"
+        className="mt-6 ml-6 inline-block text-sm font-medium text-slate-700 underline underline-offset-4 hover:text-slate-900"
+      >
+        Сделки
+      </Link>
     </main>
   );
 }
