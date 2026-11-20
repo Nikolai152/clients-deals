@@ -3,10 +3,30 @@ import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import DeleteClientButton from "@/features/clients/delete-client-button";
 
-export default async function ClientsPage() {
+export default async function ClientsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ name?: string | string[]; code?: string | string[] }>;
+}) {
   await requireUser();
 
+  const params = await searchParams;
+
+  const name = typeof params.name === "string" ? params.name.trim() : "";
+  const code = typeof params.code === "string" ? params.code.trim() : "";
+  const hasFilters = Boolean(name || code);
+
   const clients = await prisma.client.findMany({
+    where: {
+      name: {
+        contains: name,
+        mode: "insensitive",
+      },
+      code: {
+        contains: code,
+        mode: "insensitive",
+      },
+    },
     select: {
       id: true,
       name: true,
@@ -35,8 +55,54 @@ export default async function ClientsPage() {
         Добавить клиента
       </Link>
 
+      <form action="/clients" method="get" className="mt-6 flex flex-wrap items-end gap-4">
+        <div>
+          <label htmlFor="filter-name" className="mb-2 block text-sm font-medium">
+            Наименование
+          </label>
+          <input
+            key={name}
+            id="filter-name"
+            name="name"
+            type="search"
+            defaultValue={name}
+            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="filter-code" className="mb-2 block text-sm font-medium">
+            Код
+          </label>
+          <input
+            key={code}
+            id="filter-code"
+            name="code"
+            type="search"
+            defaultValue={code}
+            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600"
+          />
+        </div>
+
+        <button
+          type="submit"
+          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          Найти
+        </button>
+
+        <Link
+          href="/clients"
+          className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
+        >
+          Сбросить
+        </Link>
+      </form>
+
       {clients.length === 0 ? (
-        <p className="mt-6 text-slate-600">Клиентов пока нет.</p>
+        <p className="mt-6 text-slate-600">
+          {hasFilters ? "Клиенты не найдены." : "Клиентов пока нет."}
+        </p>
       ) : (
         <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
