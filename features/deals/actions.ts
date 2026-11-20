@@ -166,3 +166,31 @@ export async function updateDeal(
   revalidatePath(`/deals/${dealId}`);
   redirect("/deals");
 }
+
+export async function deleteDeal(dealId: number): Promise<DealFormState> {
+  await requireUser();
+
+  if (!Number.isInteger(dealId) || dealId <= 0 || dealId > 2147483647) {
+    return { error: "Некорректный ID сделки." };
+  }
+
+  try {
+    await prisma.deal.delete({
+      where: {
+        id: dealId,
+      },
+    });
+  } catch (error: unknown) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      return { error: "Сделка не найдена." };
+    }
+
+    console.error("Failed to delete deal:", error);
+
+    return { error: "Не удалось удалить сделку. Попробуйте ещё раз." };
+  }
+
+  revalidatePath("/deals");
+  revalidatePath(`/deals/${dealId}`);
+  redirect("/deals");
+}

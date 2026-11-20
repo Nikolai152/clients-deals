@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import DeleteDealButton from "@/features/deals/delete-deal-button";
 
 const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "UTC",
@@ -80,7 +81,9 @@ export default async function DealsPage() {
               {deals.map((deal) => (
                 <tr key={deal.id} className="border-t border-slate-200">
                   <td className="px-4 py-3">{deal.id}</td>
+
                   <td className="whitespace-nowrap px-4 py-3">{dateFormatter.format(deal.date)}</td>
+
                   <td className="whitespace-nowrap px-4 py-3">
                     <Link
                       href={`/deals/${deal.id}`}
@@ -95,12 +98,21 @@ export default async function DealsPage() {
                   <td className="px-4 py-3">{deal.client.name}</td>
                   <td className="px-4 py-3">{deal.description ?? "—"}</td>
                   <td className="px-4 py-3">
-                    <Link
-                      href={`/deals/${deal.id}/edit`}
-                      className="inline-block rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
-                    >
-                      Редактировать
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/deals/${deal.id}/edit`}
+                        className="inline-block rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
+                      >
+                        Редактировать
+                      </Link>
+
+                      <DeleteDealButton
+                        deal={{
+                          id: deal.id,
+                          number: deal.number,
+                        }}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}
