@@ -1,0 +1,105 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { Prisma } from "@/generated/prisma/client";
+import { requireUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+
+export type DealFormState = {
+  error: string | null;
+};
+
+export async function createDeal(
+  _previousState: DealFormState,
+  formData: FormData,
+): Promise<DealFormState> {
+  await requireUser();
+
+  const dateValue = formData.get("date");
+  const numberValue = formData.get("number");
+  const amountValue = formData.get("amount");
+  const clientIdValue = formData.get("clientId");
+  const descriptionValue = formData.get("description");
+
+  if (
+    typeof dateValue !== "string" ||
+    typeof numberValue !== "string" ||
+    typeof amountValue !== "string" ||
+    typeof clientIdValue !== "string" ||
+    (descriptionValue !== null && typeof descriptionValue !== "string")
+  ) {
+    return { error: "Некорректные данные формы." };
+  }
+
+  const date = dateValue.trim();
+  const number = numberValue.trim();
+  const amount = amountValue.trim().replace(",", ".");
+  const clientIdText = clientIdValue.trim();
+  const description = descriptionValue?.trim() || null;
+
+  if (!date || !number || !amount || !clientIdText) {
+    return { error: "Заполните дату, номер, сумму и клиента." };
+  }
+
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date) || date.startsWith("0000")) {
+    return { error: "Укажите корректную дату." };
+  }
+
+  const dealDate = new Date(`${date}T00:00:00.000Z`);
+
+  if (Number.isNaN(dealDate.getTime()) || dealDate.toISOString().slice(0, 10) !== date) {
+    return { error: "Укажите существующую дату." };
+  }
+
+  if (!/^\d{1,10}(\.\d{1,2})?$/.test(amount)) {
+    return {
+      error: "Сумма должна содержать до 10 цифр до разделителя и до 2 после.",
+    };
+  }
+
+  const dealAmount = new Prisma.Decimal(amount);
+
+  if (dealAmount.lte(0)) {
+    return { error: "Сумма должна быть больше нуля." };
+  }
+
+  if (!/^[1-9]\d*$/.test(clientIdText)) {
+    return { error: "Выберите клиента." };
+  }
+
+  const clientId = Number(clientIdText);
+
+  if (!Number.isInteger(clientId) || clientId > 2147483647) {
+    return { error: "Некорректный ID клиента." };
+  }
+
+  try {
+    await prisma.deal.create({
+      data: {
+        date: dealDate,
+        number,
+        amount: dealAmount,
+        clientId,
+        description,
+      },
+    });
+  } catch (error: unknown) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        return { error: "Сделка с таким номером уже существует." };
+      }
+
+      if (error.code === "P2003") {
+        return { error: "Клиент не найден. Обновите страницу и выберите клиента." };
+      }
+    }
+
+    console.error("Failed to create deal:", error);
+
+    return { error: "Не удалось создать сделку. Попробуйте ещё раз." };
+  }
+
+  revalidatePath("/deals");
+  redirect("/deals");
+}

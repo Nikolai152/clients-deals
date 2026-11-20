@@ -36,6 +36,13 @@ export default async function DealsPage() {
 
       <h1 className="mt-6 text-3xl font-semibold tracking-tight">Сделки</h1>
 
+      <Link
+        href="/deals/new"
+        className="mt-4 inline-block rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+      >
+        Добавить сделку
+      </Link>
+
       {deals.length === 0 ? (
         <p className="mt-6 text-slate-600">Сделок пока нет.</p>
       ) : (
