@@ -58,16 +58,9 @@ export default function LoginForm() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-5"
-      aria-busy={isSubmitting}
-    >
+    <form onSubmit={handleSubmit} className="space-y-5" aria-busy={isSubmitting}>
       <div>
-        <label
-          htmlFor="email"
-          className="mb-2 block text-sm font-medium"
-        >
+        <label htmlFor="email" className="mb-2 block text-sm font-medium">
           Email
         </label>
         <input
@@ -82,10 +75,7 @@ export default function LoginForm() {
       </div>
 
       <div>
-        <label
-          htmlFor="password"
-          className="mb-2 block text-sm font-medium"
-        >
+        <label htmlFor="password" className="mb-2 block text-sm font-medium">
           Пароль
         </label>
         <input

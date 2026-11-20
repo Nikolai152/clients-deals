@@ -26,9 +26,7 @@ export default async function ClientsPage() {
         На главную
       </Link>
 
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight">
-        Клиенты
-      </h1>
+      <h1 className="mt-6 text-3xl font-semibold tracking-tight">Клиенты</h1>
 
       <Link
         href="/clients/new"

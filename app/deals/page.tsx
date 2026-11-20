@@ -22,10 +22,7 @@ export default async function DealsPage() {
         },
       },
     },
-    orderBy: [
-      { date: "desc" },
-      { id: "desc" },
-    ],
+    orderBy: [{ date: "desc" }, { id: "desc" }],
   });
 
   return (
@@ -37,9 +34,7 @@ export default async function DealsPage() {
         На главную
       </Link>
 
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight">
-        Сделки
-      </h1>
+      <h1 className="mt-6 text-3xl font-semibold tracking-tight">Сделки</h1>
 
       {deals.length === 0 ? (
         <p className="mt-6 text-slate-600">Сделок пока нет.</p>
@@ -75,12 +70,8 @@ export default async function DealsPage() {
               {deals.map((deal) => (
                 <tr key={deal.id} className="border-t border-slate-200">
                   <td className="px-4 py-3">{deal.id}</td>
-                  <td className="whitespace-nowrap px-4 py-3">
-                    {dateFormatter.format(deal.date)}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3">
-                    {deal.number}
-                  </td>
+                  <td className="whitespace-nowrap px-4 py-3">{dateFormatter.format(deal.date)}</td>
+                  <td className="whitespace-nowrap px-4 py-3">{deal.number}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
                     {deal.amount.toFixed(2)}
                   </td>

@@ -14,16 +14,11 @@ const initialState: ClientFormState = {
   error: null,
 };
 
-export default function DeleteClientButton({
-  client,
-}: DeleteClientButtonProps) {
+export default function DeleteClientButton({ client }: DeleteClientButtonProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const deleteClientWithId = deleteClient.bind(null, client.id);
 
-  const [state, formAction, isPending] = useActionState(
-    deleteClientWithId,
-    initialState,
-  );
+  const [state, formAction, isPending] = useActionState(deleteClientWithId, initialState);
 
   return (
     <>
@@ -50,8 +45,7 @@ export default function DeleteClientButton({
         <p className="mt-4 break-words font-medium">{client.name}</p>
 
         <p className="mt-2 text-sm text-slate-600">
-          Клиент и все его сделки будут удалены без возможности
-          восстановления.
+          Клиент и все его сделки будут удалены без возможности восстановления.
         </p>
 
         <form action={formAction} className="mt-6 space-y-4">

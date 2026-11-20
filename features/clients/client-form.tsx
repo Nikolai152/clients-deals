@@ -14,28 +14,16 @@ type ClientFormProps = {
     name: string;
     code: string;
   };
-  action?: (
-    state: ClientFormState,
-    formData: FormData,
-  ) => Promise<ClientFormState>;
+  action?: (state: ClientFormState, formData: FormData) => Promise<ClientFormState>;
 };
 
-export default function ClientForm({
-  client,
-  action = createClient,
-}: ClientFormProps) {
-  const [state, formAction, isPending] = useActionState(
-    action,
-    initialState,
-  );
+export default function ClientForm({ client, action = createClient }: ClientFormProps) {
+  const [state, formAction, isPending] = useActionState(action, initialState);
 
   return (
     <form action={formAction} className="mt-6 max-w-md space-y-5">
       <div>
-        <label
-          htmlFor="name"
-          className="mb-2 block text-sm font-medium"
-        >
+        <label htmlFor="name" className="mb-2 block text-sm font-medium">
           Наименование
         </label>
         <input
@@ -50,10 +38,7 @@ export default function ClientForm({
       </div>
 
       <div>
-        <label
-          htmlFor="code"
-          className="mb-2 block text-sm font-medium"
-        >
+        <label htmlFor="code" className="mb-2 block text-sm font-medium">
           Код
         </label>
         <input

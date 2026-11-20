@@ -4,11 +4,7 @@ import ClientForm from "@/features/clients/client-form";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-export default async function EditClientPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function EditClientPage({ params }: { params: Promise<{ id: string }> }) {
   await requireUser();
 
   const { id } = await params;
@@ -42,9 +38,7 @@ export default async function EditClientPage({
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">
-        Редактирование клиента
-      </h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Редактирование клиента</h1>
 
       <ClientForm client={client} action={updateClientWithId} />
     </main>

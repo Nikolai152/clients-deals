@@ -19,9 +19,7 @@ async function main() {
   const password = "Client!HiNikolay55";
 
   if ([...password].length < 10 || Buffer.byteLength(password, "utf8") > 72) {
-    throw new Error(
-      "Test password must contain at least 10 characters and at most 72 UTF-8 bytes",
-    );
+    throw new Error("Test password must contain at least 10 characters and at most 72 UTF-8 bytes");
   }
 
   const passwordHash = await hash(password, 12);

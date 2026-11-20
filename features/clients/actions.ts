@@ -38,10 +38,7 @@ export async function createClient(
       },
     });
   } catch (error: unknown) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return { error: "Клиент с таким кодом уже существует." };
     }
 
@@ -61,11 +58,7 @@ export async function updateClient(
 ): Promise<ClientFormState> {
   await requireUser();
 
-  if (
-    !Number.isInteger(clientId) ||
-    clientId <= 0 ||
-    clientId > 2147483647
-  ) {
+  if (!Number.isInteger(clientId) || clientId <= 0 || clientId > 2147483647) {
     return { error: "Некорректный ID клиента." };
   }
 
@@ -114,16 +107,10 @@ export async function updateClient(
   redirect("/clients");
 }
 
-export async function deleteClient(
-  clientId: number,
-): Promise<ClientFormState> {
+export async function deleteClient(clientId: number): Promise<ClientFormState> {
   await requireUser();
 
-  if (
-    !Number.isInteger(clientId) ||
-    clientId <= 0 ||
-    clientId > 2147483647
-  ) {
+  if (!Number.isInteger(clientId) || clientId <= 0 || clientId > 2147483647) {
     return { error: "Некорректный ID клиента." };
   }
 
@@ -134,10 +121,7 @@ export async function deleteClient(
       },
     });
   } catch (error: unknown) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2025"
-    ) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
       return { error: "Клиент не найден." };
     }
 

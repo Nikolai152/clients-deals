@@ -3,11 +3,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-export default async function ClientPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   await requireUser();
 
   const { id } = await params;
@@ -46,9 +42,7 @@ export default async function ClientPage({
         К списку клиентов
       </Link>
 
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight">
-        {client.name}
-      </h1>
+      <h1 className="mt-6 text-3xl font-semibold tracking-tight">{client.name}</h1>
 
       <dl className="mt-6 grid max-w-md grid-cols-[auto_1fr] gap-x-6 gap-y-4 rounded-lg border border-slate-200 bg-white p-6">
         <dt className="font-medium">ID</dt>
