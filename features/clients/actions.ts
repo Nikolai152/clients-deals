@@ -113,3 +113,40 @@ export async function updateClient(
   revalidatePath(`/clients/${clientId}`);
   redirect("/clients");
 }
+
+export async function deleteClient(
+  clientId: number,
+): Promise<ClientFormState> {
+  await requireUser();
+
+  if (
+    !Number.isInteger(clientId) ||
+    clientId <= 0 ||
+    clientId > 2147483647
+  ) {
+    return { error: "Некорректный ID клиента." };
+  }
+
+  try {
+    await prisma.client.delete({
+      where: {
+        id: clientId,
+      },
+    });
+  } catch (error: unknown) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      return { error: "Клиент не найден." };
+    }
+
+    console.error("Failed to delete client:", error);
+
+    return { error: "Не удалось удалить клиента. Попробуйте ещё раз." };
+  }
+
+  revalidatePath("/clients");
+  revalidatePath(`/clients/${clientId}`);
+  redirect("/clients");
+}

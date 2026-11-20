@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import DeleteClientButton from "@/features/clients/delete-client-button";
 
 export default async function ClientsPage() {
   await requireUser();
@@ -74,12 +75,21 @@ export default async function ClientsPage() {
                   </td>
                   <td className="px-4 py-3">{client.code}</td>
                   <td className="px-4 py-3">
-                    <Link
-                      href={`/clients/${client.id}/edit`}
-                      className="inline-block rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
-                    >
-                      Редактировать
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/clients/${client.id}/edit`}
+                        className="inline-block rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
+                      >
+                        Редактировать
+                      </Link>
+
+                      <DeleteClientButton
+                        client={{
+                          id: client.id,
+                          name: client.name,
+                        }}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}
