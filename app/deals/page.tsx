@@ -78,7 +78,14 @@ export default async function DealsPage() {
                 <tr key={deal.id} className="border-t border-slate-200">
                   <td className="px-4 py-3">{deal.id}</td>
                   <td className="whitespace-nowrap px-4 py-3">{dateFormatter.format(deal.date)}</td>
-                  <td className="whitespace-nowrap px-4 py-3">{deal.number}</td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    <Link
+                      href={`/deals/${deal.id}`}
+                      className="font-medium underline underline-offset-4 hover:text-slate-600"
+                    >
+                      {deal.number}
+                    </Link>
+                  </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
                     {deal.amount.toFixed(2)}
                   </td>
