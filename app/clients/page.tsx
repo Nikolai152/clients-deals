@@ -2,11 +2,17 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import DeleteClientButton from "@/features/clients/delete-client-button";
+import type { Prisma } from "@/generated/prisma/client";
+import Pagination from "@/components/pagination";
 
 export default async function ClientsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ name?: string | string[]; code?: string | string[] }>;
+  searchParams: Promise<{
+    name?: string | string[];
+    code?: string | string[];
+    page?: string | string[];
+  }>;
 }) {
   await requireUser();
 
@@ -16,17 +22,28 @@ export default async function ClientsPage({
   const code = typeof params.code === "string" ? params.code.trim() : "";
   const hasFilters = Boolean(name || code);
 
-  const clients = await prisma.client.findMany({
-    where: {
-      name: {
-        contains: name,
-        mode: "insensitive",
-      },
-      code: {
-        contains: code,
-        mode: "insensitive",
-      },
+  const pageSize = 10;
+  const pageText = typeof params.page === "string" ? params.page : "";
+  const parsedPage = /^[1-9]\d*$/.test(pageText) ? Number(pageText) : 1;
+  const requestedPage = Number.isSafeInteger(parsedPage) ? parsedPage : 1;
+
+  const where: Prisma.ClientWhereInput = {
+    name: {
+      contains: name,
+      mode: "insensitive",
     },
+    code: {
+      contains: code,
+      mode: "insensitive",
+    },
+  };
+
+  const totalClients = await prisma.client.count({ where });
+  const totalPages = Math.max(1, Math.ceil(totalClients / pageSize));
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  const clients = await prisma.client.findMany({
+    where,
     select: {
       id: true,
       name: true,
@@ -35,7 +52,25 @@ export default async function ClientsPage({
     orderBy: {
       id: "asc",
     },
+    skip: (currentPage - 1) * pageSize,
+    take: pageSize,
   });
+
+  function getPageHref(page: number) {
+    const query = new URLSearchParams();
+
+    if (name) {
+      query.set("name", name);
+    }
+
+    if (code) {
+      query.set("code", code);
+    }
+
+    query.set("page", String(page));
+
+    return `/clients?${query.toString()}`;
+  }
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-12">
@@ -99,6 +134,8 @@ export default async function ClientsPage({
         </Link>
       </form>
 
+      <p className="mt-6 text-sm text-slate-600">Найдено клиентов: {totalClients}</p>
+
       {clients.length === 0 ? (
         <p className="mt-6 text-slate-600">
           {hasFilters ? "Клиенты не найдены." : "Клиентов пока нет."}
@@ -161,6 +198,14 @@ export default async function ClientsPage({
           </table>
         </div>
       )}
+
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        previousHref={currentPage > 1 ? getPageHref(currentPage - 1) : undefined}
+        nextHref={currentPage < totalPages ? getPageHref(currentPage + 1) : undefined}
+        label="Страницы списка клиентов"
+      />
     </main>
   );
 }

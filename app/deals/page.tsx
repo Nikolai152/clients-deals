@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import DeleteDealButton from "@/features/deals/delete-deal-button";
+import type { Prisma } from "@/generated/prisma/client";
+import Pagination from "@/components/pagination";
 
 const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "UTC",
@@ -14,6 +16,7 @@ export default async function DealsPage({
     date?: string | string[];
     number?: string | string[];
     clientId?: string | string[];
+    page?: string | string[];
   }>;
 }) {
   await requireUser();
@@ -65,17 +68,28 @@ export default async function DealsPage({
     },
   });
 
+  const pageSize = 10;
+  const pageText = typeof params.page === "string" ? params.page : "";
+  const parsedPage = /^[1-9]\d*$/.test(pageText) ? Number(pageText) : 1;
+  const requestedPage = Number.isSafeInteger(parsedPage) ? parsedPage : 1;
+
+  const where: Prisma.DealWhereInput = {
+    date: dateFilter,
+    number: {
+      contains: number,
+      mode: "insensitive",
+    },
+    clientId,
+  };
+
+  const totalDeals = filterError ? 0 : await prisma.deal.count({ where });
+  const totalPages = Math.max(1, Math.ceil(totalDeals / pageSize));
+  const currentPage = Math.min(requestedPage, totalPages);
+
   const deals = filterError
     ? []
     : await prisma.deal.findMany({
-        where: {
-          date: dateFilter,
-          number: {
-            contains: number,
-            mode: "insensitive",
-          },
-          clientId,
-        },
+        where,
         select: {
           id: true,
           date: true,
@@ -89,7 +103,29 @@ export default async function DealsPage({
           },
         },
         orderBy: [{ date: "desc" }, { id: "desc" }],
+        skip: (currentPage - 1) * pageSize,
+        take: pageSize,
       });
+
+  function getPageHref(page: number) {
+    const query = new URLSearchParams();
+
+    if (date) {
+      query.set("date", date);
+    }
+
+    if (number) {
+      query.set("number", number);
+    }
+
+    if (clientIdText) {
+      query.set("clientId", clientIdText);
+    }
+
+    query.set("page", String(page));
+
+    return `/deals?${query.toString()}`;
+  }
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-12">
@@ -178,6 +214,8 @@ export default async function DealsPage({
         </Link>
       </form>
 
+      {!filterError && <p className="mt-6 text-sm text-slate-600">Найдено сделок: {totalDeals}</p>}
+
       {filterError ? (
         <p role="alert" className="mt-6 text-sm text-red-700">
           {filterError}
@@ -259,6 +297,16 @@ export default async function DealsPage({
             </tbody>
           </table>
         </div>
+      )}
+
+      {!filterError && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          previousHref={currentPage > 1 ? getPageHref(currentPage - 1) : undefined}
+          nextHref={currentPage < totalPages ? getPageHref(currentPage + 1) : undefined}
+          label="Страницы реестра сделок"
+        />
       )}
     </main>
   );
