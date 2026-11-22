@@ -5,6 +5,7 @@ import DeleteDealButton from "@/features/deals/delete-deal-button";
 import type { Prisma } from "@/generated/prisma/client";
 import Pagination from "@/components/pagination";
 import SortableTableHeader from "@/components/sortable-table-header";
+import ColumnVisibilityMenu from "@/components/column-visibility-menu";
 
 const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "UTC",
@@ -20,6 +21,8 @@ export default async function DealsPage({
     page?: string | string[];
     sort?: string | string[];
     direction?: string | string[];
+    columns?: string | string[];
+    columnsConfigured?: string | string[];
   }>;
 }) {
   await requireUser();
@@ -38,6 +41,25 @@ export default async function DealsPage({
       : "date";
 
   const direction = params.direction === "asc" ? "asc" : "desc";
+
+  const columnOptions = [
+    { value: "id", label: "ID" },
+    { value: "date", label: "Дата" },
+    { value: "number", label: "Номер" },
+    { value: "amount", label: "Сумма" },
+    { value: "client", label: "Клиент" },
+    { value: "description", label: "Описание" },
+    { value: "actions", label: "Действия" },
+  ];
+
+  const columnsConfigured = params.columnsConfigured === "1";
+
+  const requestedColumns =
+    typeof params.columns === "string" ? [params.columns] : (params.columns ?? []);
+
+  const visibleColumns = columnOptions
+    .map((column) => column.value)
+    .filter((column) => !columnsConfigured || requestedColumns.includes(column));
 
   let filterError: string | null = null;
   let dateFilter: Date | undefined;
@@ -130,6 +152,14 @@ export default async function DealsPage({
   ) {
     const query = new URLSearchParams();
 
+    if (columnsConfigured) {
+      query.set("columnsConfigured", "1");
+
+      for (const column of visibleColumns) {
+        query.append("columns", column);
+      }
+    }
+
     if (date) {
       query.set("date", date);
     }
@@ -179,6 +209,15 @@ export default async function DealsPage({
         method="get"
         className="mt-6 flex flex-wrap items-end gap-4"
       >
+        {columnsConfigured && (
+          <>
+            <input type="hidden" name="columnsConfigured" value="1" />
+
+            {visibleColumns.map((column) => (
+              <input key={column} type="hidden" name="columns" value={column} />
+            ))}
+          </>
+        )}
         <input type="hidden" name="sort" value={sort} />
         <input type="hidden" name="direction" value={direction} />
         <div>
@@ -244,12 +283,30 @@ export default async function DealsPage({
         </Link>
       </form>
 
-      {!filterError && <p className="mt-6 text-sm text-slate-600">Найдено сделок: {totalDeals}</p>}
+      <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {!filterError && <p className="text-sm text-slate-600">Найдено сделок: {totalDeals}</p>}
+
+        <ColumnVisibilityMenu
+          action="/deals"
+          columns={columnOptions}
+          selectedColumns={visibleColumns}
+          hiddenFields={{
+            date,
+            number,
+            clientId: clientIdText,
+            sort,
+            direction,
+            page: String(currentPage),
+          }}
+        />
+      </div>
 
       {filterError ? (
         <p role="alert" className="mt-6 text-sm text-red-700">
           {filterError}
         </p>
+      ) : visibleColumns.length === 0 ? (
+        <p className="mt-6 text-slate-600">Все колонки скрыты. Выберите колонки для отображения.</p>
       ) : deals.length === 0 ? (
         <p className="mt-6 text-slate-600">
           {hasFilters ? "Сделки не найдены." : "Сделок пока нет."}
@@ -261,82 +318,114 @@ export default async function DealsPage({
 
             <thead className="bg-slate-100">
               <tr>
-                <SortableTableHeader
-                  label="ID"
-                  href={getSortHref("id")}
-                  direction={sort === "id" ? direction : undefined}
-                />
+                {visibleColumns.includes("id") && (
+                  <SortableTableHeader
+                    label="ID"
+                    href={getSortHref("id")}
+                    direction={sort === "id" ? direction : undefined}
+                  />
+                )}
 
-                <SortableTableHeader
-                  label="Дата"
-                  href={getSortHref("date")}
-                  direction={sort === "date" ? direction : undefined}
-                />
+                {visibleColumns.includes("date") && (
+                  <SortableTableHeader
+                    label="Дата"
+                    href={getSortHref("date")}
+                    direction={sort === "date" ? direction : undefined}
+                  />
+                )}
 
-                <SortableTableHeader
-                  label="Номер"
-                  href={getSortHref("number")}
-                  direction={sort === "number" ? direction : undefined}
-                />
+                {visibleColumns.includes("number") && (
+                  <SortableTableHeader
+                    label="Номер"
+                    href={getSortHref("number")}
+                    direction={sort === "number" ? direction : undefined}
+                  />
+                )}
 
-                <SortableTableHeader
-                  label="Сумма"
-                  href={getSortHref("amount")}
-                  direction={sort === "amount" ? direction : undefined}
-                  align="right"
-                />
+                {visibleColumns.includes("amount") && (
+                  <SortableTableHeader
+                    label="Сумма"
+                    href={getSortHref("amount")}
+                    direction={sort === "amount" ? direction : undefined}
+                    align="right"
+                  />
+                )}
 
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Клиент
-                </th>
+                {visibleColumns.includes("client") && (
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Клиент
+                  </th>
+                )}
 
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Описание
-                </th>
+                {visibleColumns.includes("description") && (
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Описание
+                  </th>
+                )}
 
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Действия
-                </th>
+                {visibleColumns.includes("actions") && (
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Действия
+                  </th>
+                )}
               </tr>
             </thead>
 
             <tbody>
               {deals.map((deal) => (
                 <tr key={deal.id} className="border-t border-slate-200">
-                  <td className="px-4 py-3">{deal.id}</td>
+                  {visibleColumns.includes("id") && <td className="px-4 py-3">{deal.id}</td>}
 
-                  <td className="whitespace-nowrap px-4 py-3">{dateFormatter.format(deal.date)}</td>
+                  {visibleColumns.includes("date") && (
+                    <td className="whitespace-nowrap px-4 py-3">
+                      {dateFormatter.format(deal.date)}
+                    </td>
+                  )}
 
-                  <td className="whitespace-nowrap px-4 py-3">
-                    <Link
-                      href={`/deals/${deal.id}`}
-                      className="font-medium underline underline-offset-4 hover:text-slate-600"
-                    >
-                      {deal.number}
-                    </Link>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
-                    {deal.amount.toFixed(2)}
-                  </td>
-                  <td className="px-4 py-3">{deal.client.name}</td>
-                  <td className="px-4 py-3">{deal.description ?? "—"}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap items-center gap-2">
+                  {visibleColumns.includes("number") && (
+                    <td className="whitespace-nowrap px-4 py-3">
                       <Link
-                        href={`/deals/${deal.id}/edit`}
-                        className="inline-block rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
+                        href={`/deals/${deal.id}`}
+                        className="font-medium underline underline-offset-4 hover:text-slate-600"
                       >
-                        Редактировать
+                        {deal.number}
                       </Link>
+                    </td>
+                  )}
 
-                      <DeleteDealButton
-                        deal={{
-                          id: deal.id,
-                          number: deal.number,
-                        }}
-                      />
-                    </div>
-                  </td>
+                  {visibleColumns.includes("amount") && (
+                    <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
+                      {deal.amount.toFixed(2)}
+                    </td>
+                  )}
+
+                  {visibleColumns.includes("client") && (
+                    <td className="px-4 py-3">{deal.client.name}</td>
+                  )}
+
+                  {visibleColumns.includes("description") && (
+                    <td className="px-4 py-3">{deal.description ?? "—"}</td>
+                  )}
+
+                  {visibleColumns.includes("actions") && (
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/deals/${deal.id}/edit`}
+                          className="inline-block rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
+                        >
+                          Редактировать
+                        </Link>
+
+                        <DeleteDealButton
+                          deal={{
+                            id: deal.id,
+                            number: deal.number,
+                          }}
+                        />
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
