@@ -3,6 +3,7 @@ import { updateDeal } from "@/features/deals/actions";
 import DealForm from "@/features/deals/deal-form";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import AppNavigation from "@/components/app-navigation";
 
 export default async function EditDealPage({ params }: { params: Promise<{ id: string }> }) {
   await requireUser();
@@ -52,7 +53,9 @@ export default async function EditDealPage({ params }: { params: Promise<{ id: s
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Редактирование сделки</h1>
+      <AppNavigation />
+
+      <h1 className="mt-6 text-3xl font-semibold tracking-tight">Редактирование сделки</h1>
 
       <DealForm
         clients={clients}

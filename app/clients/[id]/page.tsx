@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import AppNavigation from "@/components/app-navigation";
 
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   await requireUser();
@@ -35,9 +36,11 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-12">
+      <AppNavigation />
+
       <Link
         href="/clients"
-        className="text-sm text-slate-600 underline underline-offset-4 hover:text-slate-900"
+        className="mt-6 inline-block text-sm text-slate-600 underline underline-offset-4 hover:text-slate-900"
       >
         К списку клиентов
       </Link>

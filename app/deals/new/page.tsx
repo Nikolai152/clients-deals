@@ -2,6 +2,7 @@ import Link from "next/link";
 import DealForm from "@/features/deals/deal-form";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import AppNavigation from "@/components/app-navigation";
 
 export default async function NewDealPage() {
   await requireUser();
@@ -19,7 +20,9 @@ export default async function NewDealPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Новая сделка</h1>
+      <AppNavigation />
+
+      <h1 className="mt-6 text-3xl font-semibold tracking-tight">Новая сделка</h1>
 
       {clients.length === 0 ? (
         <div className="mt-6">

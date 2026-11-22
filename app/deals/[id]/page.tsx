@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import AppNavigation from "@/components/app-navigation";
 
 const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "UTC",
@@ -48,9 +49,11 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-12">
+      <AppNavigation />
+
       <Link
         href="/deals"
-        className="text-sm text-slate-600 underline underline-offset-4 hover:text-slate-900"
+        className="mt-6 inline-block text-sm text-slate-600 underline underline-offset-4 hover:text-slate-900"
       >
         К списку сделок
       </Link>
