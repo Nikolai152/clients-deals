@@ -6,6 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import Pagination from "@/components/pagination";
 import SortableTableHeader from "@/components/sortable-table-header";
 import ColumnVisibilityMenu from "@/components/column-visibility-menu";
+import AppNavigation from "@/components/app-navigation";
 
 const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "UTC",
@@ -187,12 +188,7 @@ export default async function DealsPage({
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-12">
-      <Link
-        href="/"
-        className="text-sm text-slate-600 underline underline-offset-4 hover:text-slate-900"
-      >
-        На главную
-      </Link>
+      <AppNavigation />
 
       <h1 className="mt-6 text-3xl font-semibold tracking-tight">Сделки</h1>
 
