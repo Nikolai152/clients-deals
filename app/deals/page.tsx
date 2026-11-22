@@ -7,6 +7,7 @@ import Pagination from "@/components/pagination";
 import SortableTableHeader from "@/components/sortable-table-header";
 import ColumnVisibilityMenu from "@/components/column-visibility-menu";
 import AppNavigation from "@/components/app-navigation";
+import DatePicker from "@/components/date-picker";
 
 const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "UTC",
@@ -216,20 +217,13 @@ export default async function DealsPage({
         )}
         <input type="hidden" name="sort" value={sort} />
         <input type="hidden" name="direction" value={direction} />
-        <div>
-          <label htmlFor="filter-date" className="mb-2 block text-sm font-medium">
-            Дата
-          </label>
-          <input
-            id="filter-date"
-            name="date"
-            type="date"
-            min="0001-01-01"
-            max="9999-12-31"
-            defaultValue={date}
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600"
-          />
-        </div>
+        <DatePicker
+          key={date}
+          id="filter-date"
+          name="date"
+          label="Дата"
+          defaultValue={dateFilter?.toISOString().slice(0, 10) ?? ""}
+        />
 
         <div>
           <label htmlFor="filter-number" className="mb-2 block text-sm font-medium">

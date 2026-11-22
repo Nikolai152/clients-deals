@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { createDeal, type DealFormState } from "./actions";
+import DatePicker from "@/components/date-picker";
 
 type DealFormProps = {
   clients: {
@@ -29,22 +30,13 @@ export default function DealForm({ clients, deal, action = createDeal }: DealFor
 
   return (
     <form action={formAction} className="mt-6 max-w-md space-y-5">
-      <div>
-        <label htmlFor="date" className="mb-2 block text-sm font-medium">
-          Дата
-        </label>
-        <input
-          id="date"
-          name="date"
-          type="date"
-          defaultValue={deal?.date ?? ""}
-          min="0001-01-01"
-          max="9999-12-31"
-          required
-          readOnly={isPending}
-          className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600"
-        />
-      </div>
+      <DatePicker
+        id="date"
+        name="date"
+        label="Дата"
+        defaultValue={deal?.date ?? ""}
+        disabled={isPending}
+      />
 
       <div>
         <label htmlFor="number" className="mb-2 block text-sm font-medium">
