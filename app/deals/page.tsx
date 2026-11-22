@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import DeleteDealButton from "@/features/deals/delete-deal-button";
 import type { Prisma } from "@/generated/prisma/client";
 import Pagination from "@/components/pagination";
+import SortableTableHeader from "@/components/sortable-table-header";
 
 const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "UTC",
@@ -17,6 +18,8 @@ export default async function DealsPage({
     number?: string | string[];
     clientId?: string | string[];
     page?: string | string[];
+    sort?: string | string[];
+    direction?: string | string[];
   }>;
 }) {
   await requireUser();
@@ -28,6 +31,13 @@ export default async function DealsPage({
   const clientIdText = typeof params.clientId === "string" ? params.clientId.trim() : "";
 
   const hasFilters = Boolean(date || number || clientIdText);
+
+  const sort =
+    params.sort === "id" || params.sort === "number" || params.sort === "amount"
+      ? params.sort
+      : "date";
+
+  const direction = params.direction === "asc" ? "asc" : "desc";
 
   let filterError: string | null = null;
   let dateFilter: Date | undefined;
@@ -86,6 +96,12 @@ export default async function DealsPage({
   const totalPages = Math.max(1, Math.ceil(totalDeals / pageSize));
   const currentPage = Math.min(requestedPage, totalPages);
 
+  const orderBy: Prisma.DealOrderByWithRelationInput[] = [{ [sort]: direction }];
+
+  if (sort !== "id") {
+    orderBy.push({ id: "desc" });
+  }
+
   const deals = filterError
     ? []
     : await prisma.deal.findMany({
@@ -102,12 +118,16 @@ export default async function DealsPage({
             },
           },
         },
-        orderBy: [{ date: "desc" }, { id: "desc" }],
+        orderBy,
         skip: (currentPage - 1) * pageSize,
         take: pageSize,
       });
 
-  function getPageHref(page: number) {
+  function getPageHref(
+    page: number,
+    sortField: "id" | "date" | "number" | "amount" = sort,
+    sortDirection: "asc" | "desc" = direction,
+  ) {
     const query = new URLSearchParams();
 
     if (date) {
@@ -123,8 +143,16 @@ export default async function DealsPage({
     }
 
     query.set("page", String(page));
+    query.set("sort", sortField);
+    query.set("direction", sortDirection);
 
     return `/deals?${query.toString()}`;
+  }
+
+  function getSortHref(field: "id" | "date" | "number" | "amount") {
+    const nextDirection = sort === field && direction === "asc" ? "desc" : "asc";
+
+    return getPageHref(1, field, nextDirection);
   }
 
   return (
@@ -151,6 +179,8 @@ export default async function DealsPage({
         method="get"
         className="mt-6 flex flex-wrap items-end gap-4"
       >
+        <input type="hidden" name="sort" value={sort} />
+        <input type="hidden" name="direction" value={direction} />
         <div>
           <label htmlFor="filter-date" className="mb-2 block text-sm font-medium">
             Дата
@@ -231,24 +261,39 @@ export default async function DealsPage({
 
             <thead className="bg-slate-100">
               <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  ID
-                </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Дата
-                </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Номер
-                </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
-                  Сумма
-                </th>
+                <SortableTableHeader
+                  label="ID"
+                  href={getSortHref("id")}
+                  direction={sort === "id" ? direction : undefined}
+                />
+
+                <SortableTableHeader
+                  label="Дата"
+                  href={getSortHref("date")}
+                  direction={sort === "date" ? direction : undefined}
+                />
+
+                <SortableTableHeader
+                  label="Номер"
+                  href={getSortHref("number")}
+                  direction={sort === "number" ? direction : undefined}
+                />
+
+                <SortableTableHeader
+                  label="Сумма"
+                  href={getSortHref("amount")}
+                  direction={sort === "amount" ? direction : undefined}
+                  align="right"
+                />
+
                 <th scope="col" className="px-4 py-3 font-medium">
                   Клиент
                 </th>
+
                 <th scope="col" className="px-4 py-3 font-medium">
                   Описание
                 </th>
+
                 <th scope="col" className="px-4 py-3 font-medium">
                   Действия
                 </th>

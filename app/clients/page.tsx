@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import DeleteClientButton from "@/features/clients/delete-client-button";
 import type { Prisma } from "@/generated/prisma/client";
 import Pagination from "@/components/pagination";
+import SortableTableHeader from "@/components/sortable-table-header";
 
 export default async function ClientsPage({
   searchParams,
@@ -12,6 +13,8 @@ export default async function ClientsPage({
     name?: string | string[];
     code?: string | string[];
     page?: string | string[];
+    sort?: string | string[];
+    direction?: string | string[];
   }>;
 }) {
   await requireUser();
@@ -21,6 +24,8 @@ export default async function ClientsPage({
   const name = typeof params.name === "string" ? params.name.trim() : "";
   const code = typeof params.code === "string" ? params.code.trim() : "";
   const hasFilters = Boolean(name || code);
+  const sort = params.sort === "name" || params.sort === "code" ? params.sort : "id";
+  const direction = params.direction === "desc" ? "desc" : "asc";
 
   const pageSize = 10;
   const pageText = typeof params.page === "string" ? params.page : "";
@@ -42,6 +47,12 @@ export default async function ClientsPage({
   const totalPages = Math.max(1, Math.ceil(totalClients / pageSize));
   const currentPage = Math.min(requestedPage, totalPages);
 
+  const orderBy: Prisma.ClientOrderByWithRelationInput[] = [{ [sort]: direction }];
+
+  if (sort !== "id") {
+    orderBy.push({ id: "asc" });
+  }
+
   const clients = await prisma.client.findMany({
     where,
     select: {
@@ -49,14 +60,16 @@ export default async function ClientsPage({
       name: true,
       code: true,
     },
-    orderBy: {
-      id: "asc",
-    },
+    orderBy,
     skip: (currentPage - 1) * pageSize,
     take: pageSize,
   });
 
-  function getPageHref(page: number) {
+  function getPageHref(
+    page: number,
+    sortField: "id" | "name" | "code" = sort,
+    sortDirection: "asc" | "desc" = direction,
+  ) {
     const query = new URLSearchParams();
 
     if (name) {
@@ -68,8 +81,16 @@ export default async function ClientsPage({
     }
 
     query.set("page", String(page));
+    query.set("sort", sortField);
+    query.set("direction", sortDirection);
 
     return `/clients?${query.toString()}`;
+  }
+
+  function getSortHref(field: "id" | "name" | "code") {
+    const nextDirection = sort === field && direction === "asc" ? "desc" : "asc";
+
+    return getPageHref(1, field, nextDirection);
   }
 
   return (
@@ -91,6 +112,8 @@ export default async function ClientsPage({
       </Link>
 
       <form action="/clients" method="get" className="mt-6 flex flex-wrap items-end gap-4">
+        <input type="hidden" name="sort" value={sort} />
+        <input type="hidden" name="direction" value={direction} />
         <div>
           <label htmlFor="filter-name" className="mb-2 block text-sm font-medium">
             Наименование
@@ -147,15 +170,24 @@ export default async function ClientsPage({
 
             <thead className="bg-slate-100">
               <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  ID
-                </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Наименование
-                </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  Код
-                </th>
+                <SortableTableHeader
+                  label="ID"
+                  href={getSortHref("id")}
+                  direction={sort === "id" ? direction : undefined}
+                />
+
+                <SortableTableHeader
+                  label="Наименование"
+                  href={getSortHref("name")}
+                  direction={sort === "name" ? direction : undefined}
+                />
+
+                <SortableTableHeader
+                  label="Код"
+                  href={getSortHref("code")}
+                  direction={sort === "code" ? direction : undefined}
+                />
+
                 <th scope="col" className="px-4 py-3 font-medium">
                   Действия
                 </th>
