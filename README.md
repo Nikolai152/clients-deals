@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Клиенты и сделки
 
-## Getting Started
+Тестовое приложение на Next.js, TypeScript, PostgreSQL и Prisma.
 
-First, run the development server:
+Реализованы авторизация, CRUD клиентов и сделок, поиск и фильтрация,
+пагинация, сортировка и настройка видимости колонок.
+При удалении клиента удаляются связанные сделки.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Запуск
+
+Требуются Node.js 22 и Docker Compose. Команды выполняются из корня проекта.
+PostgreSQL запускается в Docker, приложение — локально через Node.js.
+
+```sh
+npm ci
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Создайте `.env` на основе `.env.example`. Укажите параметры PostgreSQL
+и соответствующий `DATABASE_URL`. Для локального запуска
+`NEXTAUTH_URL=http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Сгенерируйте значение для `NEXTAUTH_SECRET`:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
 
-## Learn More
+Запустите базу, примените миграции и загрузите тестовые данные:
 
-To learn more about Next.js, take a look at the following resources:
+```sh
+docker compose up -d --wait
+npx prisma generate
+npx prisma migrate deploy
+npx prisma db seed
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Приложение: http://localhost:3000.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Тестовый вход: `nikolas@mail.ru` / `Client!HiNikolay55`.
 
-## Deploy on Vercel
+Повторный запуск seed устанавливает указанный тестовый пароль.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Проверки
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```sh
+npm run format:check
+npm run lint
+npx tsc --noEmit --incremental false
+npm audit
+npm run build
+```
+
+Для запуска собранного приложения: `npm run start`.
