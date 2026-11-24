@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { startTransition, useActionState, type SubmitEvent } from "react";
 import { createDeal, type DealFormState } from "./actions";
 import DatePicker from "@/components/date-picker";
 
@@ -28,8 +28,20 @@ const initialState: DealFormState = {
 export default function DealForm({ clients, deal, action = createDeal }: DealFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (isPending) {
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+
+    startTransition(() => formAction(formData));
+  }
+
   return (
-    <form action={formAction} className="mt-6 max-w-md space-y-5">
+    <form action={formAction} onSubmit={handleSubmit} className="mt-6 max-w-md space-y-5">
       <DatePicker
         id="date"
         name="date"

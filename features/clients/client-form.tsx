@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { startTransition, useActionState, type SubmitEvent } from "react";
 import { createClient, type ClientFormState } from "./actions";
 
 const initialState: ClientFormState = {
@@ -20,8 +20,20 @@ type ClientFormProps = {
 export default function ClientForm({ client, action = createClient }: ClientFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (isPending) {
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+
+    startTransition(() => formAction(formData));
+  }
+
   return (
-    <form action={formAction} className="mt-6 max-w-md space-y-5">
+    <form action={formAction} onSubmit={handleSubmit} className="mt-6 max-w-md space-y-5">
       <div>
         <label htmlFor="name" className="mb-2 block text-sm font-medium">
           Наименование
